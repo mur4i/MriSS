@@ -1,16 +1,45 @@
-# MriSS
+<a href="https://github.com/mur4i/MriSS/releases/latest/download/mriss.exe"><img alt="MriSS" src="banner.png"></a>
 
-[English](README.md)
+<p align="center">
+  <a href="https://github.com/mur4i/MriSS/releases/latest/download/mriss.exe"><img alt="Baixar para Windows" src="https://img.shields.io/badge/Baixar%20para%20Windows-181a1b?style=for-the-badge&labelColor=181a1b&color=c6e05a"></a>
+</p>
+<p align="center">
+  <img alt="Release" src="https://img.shields.io/github/v/release/mur4i/MriSS?color=c6e05a&labelColor=181a1b">
+  <img alt="Build" src="https://img.shields.io/github/actions/workflow/status/mur4i/MriSS/build.yml?branch=main&labelColor=181a1b">
+  <img alt="License" src="https://img.shields.io/github/license/mur4i/MriSS?color=c6e05a&labelColor=181a1b">
+</p>
 
-### [⬇ Baixar mriss.exe](https://github.com/mur4i/MriSS/releases)
+<p align="center"><a href="../README.md">English</a> | Português</p>
 
-**MRI Super Sampling: alternativa de código aberto ao DLSS, FSR, XeSS e Lossless Scaling, pra qualquer jogo.** Upscaling e geração de quadros pra qualquer janela do Windows, em Rust. Não injeta nada no jogo: captura a
-janela, processa na fila de cálculo do D3D12 e mostra numa camada em tela cheia por cima. Não usa SDK de
-fabricante.
+**MriSS (MRI Super Sampling)** é uma alternativa de código aberto ao DLSS, FSR, XeSS e Lossless Scaling, que funciona em jogo
+que não tem nenhum deles. Você roda o jogo numa janela pequena e o MriSS preenche a tela com ele: mais nítido e com
+quadros extras no meio.
 
-![Bilinear, FSR 1 e MriSS Neural, imagem ampliada em 2x](docs/upscale.png)
+- **Upscale com IA**, por uma rede neural pequena, mais FSR 1 e pixel exato.
+- **Geração de quadros** até 4x.
+- **Não injeta nada no jogo.** Captura a janela e desenha por cima.
+- **Não depende da marca da placa.** Um `.exe` pequeno, sem instalar.
 
-*Imagem em 2x, recorte ampliado. Esta imagem não foi usada no treino.*
+> **Beta.** Só testado numa RTX 4060 Laptop até agora. Se a sua placa é AMD ou Intel, [conta como foi](https://github.com/mur4i/MriSS/issues).
+
+## Como usar
+
+1. [Baixe o `mriss.exe`](https://github.com/mur4i/MriSS/releases/latest/download/mriss.exe) e abra.
+2. Deixe o jogo em **janela**, numa resolução menor que a do monitor. 1280x720 é um bom começo.
+3. Clique no jogo na lista e em **Escalar**, ou aperte `Ctrl+Alt+S` dentro do jogo.
+
+`Ctrl+Alt+F` liga e desliga só a geração de quadros. Fechar no X esconde na bandeja, e **Sair** encerra. Cada jogo pode ter
+ajuste próprio, salvo em `%APPDATA%\mriss\config.json`.
+
+**Engasgou?** Limite o FPS do jogo. Sem limite, ele ocupa a placa inteira e não sobra pro MriSS.
+
+![Painel do MriSS](panel.png)
+
+## Upscale de perto
+
+![Bilinear, FSR 1 e MriSS Neural, imagem ampliada em 2x](upscale.png)
+
+*Imagem em 2x, recorte ampliado de uma foto que não foi usada no treino.*
 
 ## Comparação
 
@@ -22,20 +51,6 @@ fabricante.
 
 Se o jogo já tem DLSS, FSR ou XeSS, prefira o dele: eles recebem movimento e profundidade direto do jogo, e o MriSS não
 enxerga isso. O MriSS é pros jogos que não têm nenhum, como os antigos e os emuladores.
-
-## Usar
-
-Baixe o `mriss.exe` e abra, não precisa instalar. Pra compilar você mesmo: `cargo build --release`.
-
-1. Deixe o jogo em **janela** (ou janela sem borda), numa resolução menor que a do monitor.
-2. No painel, clique no jogo e em **Escalar**, ou aperte `Ctrl+Alt+S` com o jogo em foco.
-3. `Ctrl+Alt+F` liga e desliga só a geração de quadros. Os dois atalhos mudam no painel.
-
-Fechar no X esconde o painel na bandeja; pra encerrar, use **Sair**. Cada jogo pode ter ajuste próprio, e tudo fica
-salvo em `%APPDATA%\mriss\config.json`.
-
-Pelo terminal: `mriss run` usa sem painel, `mriss demo` abre uma janela animada de teste e `mriss --help` mostra o
-resto.
 
 ## Medir
 
@@ -112,7 +127,7 @@ aqui pra conferir e compilar.
 
 ## Licenças
 
-O código é [GPL-3.0](LICENSE): pode usar, mudar e distribuir, e quem distribuir uma versão modificada tem que abrir o
+O código é [GPL-3.0](../LICENSE): pode usar, mudar e distribuir, e quem distribuir uma versão modificada tem que abrir o
 código dela também. De terceiros:
 
 - EASU e RCAS: AMD FidelityFX FSR 1, MIT (`licenses/FidelityFX-FSR.txt`).

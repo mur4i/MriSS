@@ -1,19 +1,43 @@
-# MriSS
+<a href="https://github.com/mur4i/MriSS/releases/latest/download/mriss.exe"><img alt="MriSS: sharper image and more frames in any Windows game" src="docs/banner.png"></a>
 
-[Português](README.pt-BR.md)
+<p align="center">
+  <a href="https://github.com/mur4i/MriSS/releases/latest/download/mriss.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-181a1b?style=for-the-badge&labelColor=181a1b&color=c6e05a"></a>
+</p>
+<p align="center">
+  <img alt="Release" src="https://img.shields.io/github/v/release/mur4i/MriSS?color=c6e05a&labelColor=181a1b">
+  <img alt="Build" src="https://img.shields.io/github/actions/workflow/status/mur4i/MriSS/build.yml?branch=main&labelColor=181a1b">
+  <img alt="License" src="https://img.shields.io/github/license/mur4i/MriSS?color=c6e05a&labelColor=181a1b">
+</p>
 
-### [⬇ Download mriss.exe](https://github.com/mur4i/MriSS/releases)
+<p align="center">English | <a href="docs/README.pt-BR.md">Português</a></p>
 
-**MRI Super Sampling: an open-source alternative to DLSS, FSR, XeSS and Lossless Scaling for any game.** Upscaling, frame generation and recoloring for any Windows game window, written in Rust. Nothing is
-injected into the game: MriSS captures its window, processes it on the GPU and shows the result in a full-screen layer on
-top. No vendor SDK, so it is not tied to one brand of GPU. The interface is in Brazilian Portuguese for now.
+**MriSS (MRI Super Sampling)** is an open-source alternative to DLSS, FSR, XeSS and Lossless Scaling that works on games
+which support none of them. Run the game in a small window and MriSS fills the screen with it: sharper, and with extra
+frames in between.
+
+- **AI upscaling** with a small neural network, plus FSR 1 and pixel-perfect scaling.
+- **Frame generation** up to 4x.
+- **Nothing injected into the game.** It captures the window and draws on top.
+- **Not tied to a GPU brand.** One small `.exe`, no install.
+
+> **Beta.** Only tested on an NVIDIA RTX 4060 Laptop so far. If you have AMD or Intel, [tell us how it went](https://github.com/mur4i/MriSS/issues).
+
+## How to use
+
+1. [Download `mriss.exe`](https://github.com/mur4i/MriSS/releases/latest/download/mriss.exe) and open it.
+2. Put the game in a **window**, below your monitor's resolution. 1280x720 is a good start.
+3. Pick the game in the list and click **Escalar** (scale), or press `Ctrl+Alt+S` inside the game.
+
+`Ctrl+Alt+F` toggles only frame generation. The interface is in Brazilian Portuguese for now. Windows may warn about an
+unknown app, because the executable has no paid signature.
+
+**Choppy?** Cap the game's frame rate. A game running uncapped takes the whole GPU and leaves nothing for MriSS.
+
+## Upscaling up close
 
 ![Bilinear, FSR 1 and MriSS Neural, 2x upscale](docs/upscale.png)
 
-*2x upscale, enlarged crop. This picture was not used in training.*
-
-> **Beta.** Only tested on an NVIDIA RTX 4060 Laptop. AMD and Intel should work (Direct3D 12 is all it needs), but nobody
-> has tried yet: reports are welcome.
+*2x upscale, enlarged crop of a picture that was not used in training.*
 
 ## How it compares
 
@@ -26,19 +50,8 @@ top. No vendor SDK, so it is not tied to one brand of GPU. The interface is in B
 When a game supports DLSS, FSR or XeSS natively, prefer it: those get motion vectors and depth from the engine, which MriSS
 cannot see. MriSS is for the games that have none of them, such as older titles and emulators.
 
-## Use
-
-Download `mriss.exe` and open it, no install needed. To build it yourself: `cargo build --release`.
-
-1. Run the game in a **window** or borderless window, below your monitor's resolution.
-2. Pick the game in the panel and click **Escalar**, or press `Ctrl+Alt+S` with the game focused.
-3. `Ctrl+Alt+F` toggles frame generation only.
-
-Closing with X hides the panel in the tray; use **Sair** to quit. `mriss --help` lists the command line options.
-
-Windows SmartScreen may warn about an unknown app, because the executable has no paid signature.
-
-## Measured quality
+<details>
+<summary><b>Measured quality and GPU cost</b></summary>
 
 `mriss bench`, synthetic scene with a known correct answer, RTX 4060 Laptop, 1920x1080 output (PSNR in dB, higher is better):
 
@@ -58,20 +71,38 @@ On photos shrunk by half the gain is smaller: FSR 1 26.16, neural light 26.11, n
 
 The scene is synthetic: it compares methods, it does not predict scores in real games.
 
-## Realism (experimental, optional)
+</details>
+
+<details>
+<summary><b>Realism mode (experimental, optional)</b></summary>
 
 A 58k-weight network looks at the frame in 640x360 and predicts, per region, how colors should change to look like a
 photograph. It does not draw new detail. It was trained on GTA V only, so other scenes may look washed out. To enable it,
 copy `extras/realism/realism.bin` next to `mriss.exe` and read the terms in that folder: **no commercial use**.
 
-## Limits
+</details>
+
+<details>
+<summary><b>Known limits</b></summary>
 
 - No exclusive full screen, no HDR yet.
 - Frame generation delays the image by about half a game frame plus half a monitor refresh.
 - It only sees the final image: no motion vectors and no depth. Objects appearing from behind others may glitch briefly.
 - A game with no frame cap competes for the GPU. If output is choppy, cap the game's frame rate.
 
-How it works, and what was tried and dropped, is in the [Portuguese README](README.pt-BR.md).
+</details>
+
+<details>
+<summary><b>Build from source</b></summary>
+
+```
+cargo build --release
+```
+
+The result is `target\release\mriss.exe`. `mriss --help` lists the command line options and `mriss bench` measures quality
+and speed. How it works, and what was tried and dropped, is in the [Portuguese README](docs/README.pt-BR.md).
+
+</details>
 
 ## License
 

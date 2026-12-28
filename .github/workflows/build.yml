@@ -40,5 +40,4 @@ jobs:
       - run: gh run download "$GITHUB_RUN_ID" --name mriss --dir dist
       - run: |
           flags=(--verify-tag --title "MriSS ${TAG#v}" --notes-file .github/release-notes.md)
-          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$TAG" dist/mriss.exe "${flags[@]}"
