@@ -81,15 +81,24 @@ impl Default for Config {
 impl Config {
     fn path() -> PathBuf {
         // The override keeps automated tests away from the real settings.
-        match std::env::var_os("DLSS6_CONFIG") {
+        match std::env::var_os("MRISS_CONFIG") {
             Some(path) => path.into(),
-            None => PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join("dlss6").join("config.json"),
+            None => Self::folder("mriss"),
         }
+    }
+
+    fn folder(name: &str) -> PathBuf {
+        PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(name).join("config.json")
     }
 
     pub fn load() -> Self {
         let path = Self::path();
-        let Ok(text) = std::fs::read_to_string(&path) else { return Self::default() };
+        let mut text = std::fs::read_to_string(&path);
+        if text.is_err() && std::env::var_os("MRISS_CONFIG").is_none() {
+            // Settings from when the program was called DLSS6.
+            text = std::fs::read_to_string(Self::folder("dlss6"));
+        }
+        let Ok(text) = text else { return Self::default() };
         serde_json::from_str(&text).unwrap_or_else(|_| {
             // Keep the unreadable file so nothing the user set is silently lost.
             let _ = std::fs::rename(&path, path.with_extension("broken.json"));

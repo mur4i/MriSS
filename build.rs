@@ -49,7 +49,7 @@ fn main() {
         offset += image.len();
     }
     ico.extend(images.concat());
-    let ico_path = out.join("dlss6.ico");
+    let ico_path = out.join("mriss.ico");
     fs::write(&ico_path, ico).unwrap();
     winresource::WindowsResource::new().set_icon(ico_path.to_str().unwrap()).compile().unwrap();
 

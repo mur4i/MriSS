@@ -1,100 +1,71 @@
-# DLSS6
+# MriSS
 
-Upscaling e geração de quadros pra qualquer janela do Windows, em Rust. Não injeta nada no jogo: captura a
-janela, processa na fila de cálculo do D3D12 e mostra numa camada em tela cheia por cima. Não usa SDK de
-fabricante.
+[Português](README.pt-BR.md)
 
-## Usar
+**MRI Super Sampling.** Upscaling, frame generation and recoloring for any Windows game window, written in Rust. Nothing is
+injected into the game: MriSS captures its window, processes it on the GPU and shows the result in a full-screen layer on
+top. No vendor SDK, so it is not tied to one brand of GPU. The interface is in Brazilian Portuguese for now.
+
+![Bilinear, FSR 1 and MriSS Neural, 2x upscale](docs/upscale.png)
+
+*2x upscale, enlarged crop. This picture was not used in training.*
+
+> **Beta.** Only tested on an NVIDIA RTX 4060 Laptop. AMD and Intel should work (Direct3D 12 is all it needs), but nobody
+> has tried yet: reports are welcome.
+
+## Use
 
 ```
 cargo build --release
-target\release\dlss6.exe
+target\release\mriss.exe
 ```
 
-1. Deixe o jogo em **janela** (ou janela sem borda), numa resolução menor que a do monitor.
-2. No painel, clique no jogo e em **Escalar**, ou aperte `Ctrl+Alt+S` com o jogo em foco.
-3. `Ctrl+Alt+F` liga e desliga só a geração de quadros. Os dois atalhos mudam no painel.
+1. Run the game in a **window** or borderless window, below your monitor's resolution.
+2. Pick the game in the panel and click **Escalar**, or press `Ctrl+Alt+S` with the game focused.
+3. `Ctrl+Alt+F` toggles frame generation only.
 
-Fechar no X esconde o painel na bandeja; pra encerrar, use **Sair**. Cada jogo pode ter ajuste próprio, e tudo fica
-salvo em `%APPDATA%\dlss6\config.json`.
+Closing with X hides the panel in the tray; use **Sair** to quit. `mriss --help` lists the command line options.
 
-Pelo terminal: `dlss6 run` usa sem painel, `dlss6 demo` abre uma janela animada de teste e `dlss6 --help` mostra o
-resto.
+Windows SmartScreen may warn about an unknown app, because the executable has no paid signature.
 
-## Medir
+## Measured quality
 
-`dlss6 bench` compara com o gabarito: a cena de teste é calculada, então existe a imagem certa em qualquer
-resolução e instante. `--image foto.png` testa o upscale com imagem sua.
+`mriss bench`, synthetic scene with a known correct answer, RTX 4060 Laptop, 1920x1080 output (PSNR in dB, higher is better):
 
-RTX 4060 Laptop, saída 1920x1080 (PSNR em dB, maior é melhor):
-
-| Upscale | Bilinear | Nítida (FSR 1) | Neural leve | Neural |
+| Upscale | Bilinear | FSR 1 | Neural light | Neural |
 | --- | --- | --- | --- | --- |
-| 720p para 1080p | 37,65 | 38,86 | 40,07 | 40,60 |
-| 540p para 1080p | 34,10 | 35,58 | 37,15 | 38,33 |
-| GPU (720p para 1080p) | 0,04 ms | 0,2 ms | 1,2 ms | 2,9 ms |
+| 720p to 1080p | 37.65 | 38.86 | 40.07 | 40.60 |
+| 540p to 1080p | 34.10 | 35.58 | 37.15 | 38.33 |
+| GPU time (720p to 1080p) | 0.04 ms | 0.2 ms | 1.2 ms | 2.9 ms |
 
-Em fotos reduzidas pela metade o ganho é menor: FSR 1 26,16, neural leve 26,11, neural 26,51.
+On photos shrunk by half the gain is smaller: FSR 1 26.16, neural light 26.11, neural 26.51.
 
-| Quadro gerado (1080p) | Repetir quadro | Misturar dois | DLSS6 | GPU |
+| Generated frame (1080p) | Repeat frame | Blend two | MriSS | GPU time |
 | --- | --- | --- | --- | --- |
-| 30 fps | 24,03 | 26,46 | 40,52 | 2,0 ms |
-| 60 fps | 27,44 | 30,87 | 44,27 | 1,8 ms |
-| 120 fps | 31,26 | 35,34 | 46,26 | 1,8 ms |
+| 30 fps | 24.02 | 26.45 | 40.54 | about 2 ms |
+| 60 fps | 27.43 | 30.87 | 44.24 | about 2 ms |
+| 120 fps | 31.25 | 35.34 | 46.26 | about 2 ms |
 
-A cena é sintética: serve pra comparar versões deste projeto, não pra prever nota em jogo real.
+The scene is synthetic: it compares methods, it does not predict scores in real games.
 
-## Realismo (experimental)
+## Realism (experimental, optional)
 
-Uma rede de 58 mil pesos vê o quadro em 640x360 e prevê, por região, como a cor muda pra parecer foto. Não desenha
-detalhe novo. Custa cerca de 2 ms em 1080p e vem desligada. Foi treinada só com GTA V, imitando a HyPER-GAN: fica a
-30,3 dB dela em cenas fora do treino (sem efeito, 21,5 dB). Cena muito diferente pode ficar lavada.
+A 58k-weight network looks at the frame in 640x360 and predicts, per region, how colors should change to look like a
+photograph. It does not draw new detail. It was trained on GTA V only, so other scenes may look washed out. To enable it,
+copy `extras/realism/realism.bin` next to `mriss.exe` and read the terms in that folder: **no commercial use**.
 
-## Tentado e descartado
+## Limits
 
-- **Somar quadros anteriores pelo fluxo óptico** (estilo TAA, sem rede treinada pra isso): de 540p pra 1080p em
-  movimento caiu de 38,69 pra 37,38 dB com entrada limpa e empatou com entrada serrilhada. Refinar o fluxo não resolveu.
-- **Rede que aprende o jogo enquanto você joga** (`train/adapt.py`): de 540p pra 1080p em GTA V sobe de 31,69 pra
-  32,08 dB, mas aprender com fotos comuns reduzidas do mesmo jeito já dá 31,98. Quase todo o ganho vem do tipo de
-  redução usado no teste, só 0,1 dB vem do jogo.
-- **Fluxo óptico com passo mais fino que 3 divisões:** ganha até 0,1 dB e custa mais GPU.
+- No exclusive full screen, no HDR yet.
+- Frame generation delays the image by about half a game frame plus half a monitor refresh.
+- It only sees the final image: no motion vectors and no depth. Objects appearing from behind others may glitch briefly.
+- A game with no frame cap competes for the GPU. If output is choppy, cap the game's frame rate.
 
-## Placa lotada pelo jogo
+How it works, and what was tried and dropped, is in the [Portuguese README](README.pt-BR.md).
 
-Sem limite de FPS, o jogo enche a fila da GPU e quem roda por fora espera a vez. Por isso o processamento fica numa fila
-de cálculo do D3D12, separada da fila gráfica do jogo. Na fila gráfica sobram só duas cópias: a da captura (D3D11) e a do
-quadro pronto pra tela, porque o Windows não aceita outra fila escrevendo na tela.
+## License
 
-Realismo em 1080p até ficar pronto (RTX 4060 Laptop, jogo simulado sem limite de FPS): 5,3 ms na versão D3D11 e 4,4 ms
-nesta. Falta medir com jogo de verdade. A captura depende do compositor do Windows, que também disputa a placa.
+The code is [GPL-3.0](LICENSE). EASU and RCAS come from AMD FidelityFX FSR 1 (MIT, in `licenses/`). `weights/` was trained
+on CC0 images from Poly Haven. `extras/realism/` has its own terms and is not part of the program.
 
-`cargo test -- --ignored` testa captura e exibição de ponta a ponta numa janela pequena no canto da tela.
-
-## Limites
-
-- Tela cheia exclusiva não dá pra capturar. HDR ainda não é tratado.
-- Gerar quadro atrasa a imagem em cerca de meio intervalo do jogo, mais meio ciclo do monitor.
-- Só vê a imagem final, sem vetores de movimento nem profundidade do jogo. Objeto que surge de trás de outro e
-  padrão repetitivo girando podem falhar por um instante.
-- Testado em NVIDIA. Em AMD e Intel deve rodar (só exige Direct3D 12), mas ainda não foi testado.
-
-## Como funciona
-
-0. `src/panel.rs` e `src/tray.rs`: painel em egui e bandeja. O motor roda em outra thread.
-1. `src/capture.rs`: Windows.Graphics.Capture, só a área do jogo.
-2. `shaders/flow.hlsl`: fluxo óptico em pirâmide, calculado direto no instante do quadro gerado, e interpolação.
-3. `shaders/upscale.hlsl`: EASU e RCAS, portados do FidelityFX FSR 1 da AMD (MIT, em `licenses/`).
-4. `shaders/neural.hlsl` e `shaders/realism.hlsl`: as redes, com pesos em `weights/` e treino em `train/`.
-5. `src/gpu.rs`: fila de cálculo do D3D12 e a ponte com a captura em D3D11.
-6. `src/live.rs`: relógio de fase que distribui os quadros por igual, cursor escalado e foco.
-
-## Licenças
-
-O código é [GPL-3.0](LICENSE): pode usar, mudar e distribuir, e quem distribuir uma versão modificada tem que abrir o
-código dela também. De terceiros:
-
-- EASU e RCAS: AMD FidelityFX FSR 1, MIT (`licenses/FidelityFX-FSR.txt`).
-- `train/realism.py` traz a arquitetura da HyPER-GAN, MIT (`licenses/HyPER-GAN.txt`).
-- `weights/light.bin` e `weights/full.bin`: treinados com imagens CC0 do Poly Haven.
-- `weights/realism.bin`: treinado com quadros do conjunto [Playing for Data](https://download.visinf.tu-darmstadt.de/data/from_games/),
-  liberado só pra pesquisa e educação. **Este arquivo não é pra uso comercial.**
+DLSS is a trademark of NVIDIA, FSR of AMD and XeSS of Intel. This project is not affiliated with any of them.

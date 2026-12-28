@@ -186,7 +186,7 @@ pub fn run(gpu: &Gpu, image: Option<&Path>, dump: Option<&Path>) -> Res<()> {
 
     let size = [1920, 1080];
     println!("\nFrame generation at {}x{}, average of 8 moments, against the true in-between frame", size[0], size[1]);
-    println!("  {:<12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>10}", "source fps", "repeat dB", "blend dB", "dlss6 dB", "blend SSIM", "dlss6 SSIM", "GPU ms");
+    println!("  {:<12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>10}", "source fps", "repeat dB", "blend dB", "mriss dB", "blend SSIM", "mriss SSIM", "GPU ms");
     for fps in [30.0f32, 60.0, 120.0] {
         let mut fg = FrameGen::new(gpu, size)?;
         let mut acc = [0f64; 5];
@@ -212,7 +212,7 @@ pub fn run(gpu: &Gpu, image: Option<&Path>, dump: Option<&Path>) -> Res<()> {
                     fg.generate(gpu, &a.srv[0], &b.srv[0], 0.5)
                 })?;
                 if let (Some(dir), true) = (dump, fps == 30.0) {
-                    save_png(&dir.join("framegen_dlss6.png"), &out, size[0], size[1])?;
+                    save_png(&dir.join("framegen_mriss.png"), &out, size[0], size[1])?;
                     save_png(&dir.join("framegen_blend.png"), &blend, size[0], size[1])?;
                     save_png(&dir.join("framegen_truth.png"), &truth, size[0], size[1])?;
                 }

@@ -31,10 +31,10 @@ use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MessageBoxW};
 use windows::core::{HSTRING, w};
 
 const HELP: &str = "\
-dlss6: upscaling e geração de quadros pra qualquer janela, em qualquer placa com DirectX 12
+MriSS (MRI Super Sampling): upscaling e geração de quadros pra qualquer janela, em qualquer placa com DirectX 12
 
-  dlss6                  abre o painel
-  dlss6 run              usa pelo terminal: Ctrl+Alt+S escala a janela em foco
+  mriss                  abre o painel
+  mriss run              usa pelo terminal: Ctrl+Alt+S escala a janela em foco
     --mode MODO          neural (padrão), neural-light, sharp, integer (pixel exato), bilinear
     --sharpness N        0.0 a 1.0, padrão 0.3
     --framegen N         1 (desligado) a 4, padrão 2
@@ -44,15 +44,15 @@ dlss6: upscaling e geração de quadros pra qualquer janela, em qualquer placa c
     --meter              mostra o fps no canto
     --seconds N          para depois de N segundos
     --dump ARQUIVO.png   salva a última tela ao sair
-  dlss6 demo             janela animada de teste
+  mriss demo             janela animada de teste
     --size LxA           padrão 1280x720
     --fps N              padrão 60
-  dlss6 bench            mede qualidade e custo de GPU
+  mriss bench            mede qualidade e custo de GPU
     --image ARQUIVO.png  usa uma imagem sua no teste de upscale
     --out PASTA          salva as imagens do resultado
-  dlss6 realism A.png B.png  aplica o modo Realista numa imagem
+  mriss realism A.png B.png  aplica o modo Realista numa imagem
     --strength N         0.0 a 1.0, padrão 1.0
-  dlss6 gpus             lista as placas
+  mriss gpus             lista as placas
     --gpu N              (qualquer comando) escolhe a placa dessa lista, padrão 0";
 
 struct Args(Vec<String>);
@@ -130,7 +130,7 @@ fn start() -> Result<(), Box<dyn Error>> {
         }
         "realism" => {
             let strength = args.value::<f32>("--strength")?.unwrap_or(1.0).clamp(0.0, 1.0);
-            let [input, output] = args.0.as_slice() else { return Err("uso: dlss6 realism ENTRADA.png SAIDA.png".into()) };
+            let [input, output] = args.0.as_slice() else { return Err("uso: mriss realism ENTRADA.png SAIDA.png".into()) };
             bench::realism(&gpu::Gpu::new(index)?, input.as_ref(), output.as_ref(), strength)
         }
         "gpus" => {
@@ -147,7 +147,7 @@ fn start() -> Result<(), Box<dyn Error>> {
 fn open_panel() -> Result<(), Box<dyn Error>> {
     unsafe {
         // Held until the process ends; two copies would fight over the shortcuts.
-        let _ = CreateMutexW(None, true, w!("dlss6_panel"))?;
+        let _ = CreateMutexW(None, true, w!("mriss_panel"))?;
         if GetLastError() == ERROR_ALREADY_EXISTS {
             tray::show_panel();
             return Ok(());
@@ -159,7 +159,7 @@ fn open_panel() -> Result<(), Box<dyn Error>> {
 fn main() {
     if std::env::args().len() == 1 {
         if let Err(e) = open_panel() {
-            unsafe { MessageBoxW(None, &HSTRING::from(format!("O DLSS6 não conseguiu abrir: {e}")), w!("DLSS6"), MB_ICONERROR) };
+            unsafe { MessageBoxW(None, &HSTRING::from(format!("O MriSS não conseguiu abrir: {e}")), w!("MriSS"), MB_ICONERROR) };
             std::process::exit(1);
         }
         return;

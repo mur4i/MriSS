@@ -297,18 +297,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dlss6"
-version = "0.1.0"
-dependencies = [
- "eframe",
- "png",
- "serde",
- "serde_json",
- "windows",
- "winresource",
-]
-
-[[package]]
 name = "document-features"
 version = "0.2.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -980,6 +968,18 @@ checksum = "c43bc72de2af4ccf9054523f29f90a5d5358c7fa55b10cbed92de2208ba71191"
 dependencies = [
  "num-traits",
  "pxfm",
+]
+
+[[package]]
+name = "mriss"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "png",
+ "serde",
+ "serde_json",
+ "windows",
+ "winresource",
 ]
 
 [[package]]

@@ -139,6 +139,7 @@ struct Session {
     styled: [Tex; 2],
     is_styled: [bool; 2],
     realism: Option<Realism>,
+    can_recolor: bool,
     newest: usize,
     count: u64,
     last_time: i64,
@@ -193,6 +194,7 @@ impl Session {
             styled: [styled()?, styled()?],
             is_styled: [false; 2],
             realism: None,
+            can_recolor: crate::realism::installed(),
             newest: 0,
             count: 0,
             last_time: 0,
@@ -218,6 +220,7 @@ impl Session {
             self.generating = profile.multiplier > 1;
         }
         self.profile = profile;
+        self.can_recolor = crate::realism::installed();
         if !config.show_meter {
             self.meter = None;
         }
@@ -232,7 +235,7 @@ impl Session {
         self.newest ^= 1;
         gpu.copy(&frame.image, &self.frames[self.newest].raw);
         gpu.release(&frame.image);
-        self.is_styled[self.newest] = self.profile.realism > 0.0;
+        self.is_styled[self.newest] = self.can_recolor && self.profile.realism > 0.0;
         if self.is_styled[self.newest] {
             let gap = frame.time - self.last_time;
             let restart = self.realism.is_none() || gap > SECOND / 5;
@@ -605,7 +608,7 @@ pub fn run(shared: &Shared, options: Options) -> Res<()> {
 /// Animated test window that stands in for a game.
 pub fn demo(gpu: &Gpu, size: [u32; 2], fps: f64) -> Res<()> {
     let scene = crate::bench::Scene::new(gpu)?;
-    let mut surface = Surface::window(gpu, "dlss6 demo", size)?;
+    let mut surface = Surface::window(gpu, "mriss demo", size)?;
     let timer = Timer::new()?;
     let start = now();
     let step = SECOND as f64 / fps;

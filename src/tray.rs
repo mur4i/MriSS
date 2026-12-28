@@ -13,11 +13,11 @@ const NOTICE: u32 = WM_APP + 2;
 const OPEN: usize = 1;
 const STOP: usize = 2;
 const EXIT: usize = 3;
-const CLASS: PCWSTR = w!("dlss6_tray");
+const CLASS: PCWSTR = w!("mriss_tray");
 
-/// winit's class plus our title; the title alone would also match an Explorer folder named DLSS6.
+/// winit's class plus our title; the title alone would also match an Explorer folder named MriSS.
 pub fn panel_window() -> Option<HWND> {
-    unsafe { FindWindowW(w!("Window Class"), w!("DLSS6")) }.ok()
+    unsafe { FindWindowW(w!("Window Class"), w!("MriSS")) }.ok()
 }
 
 pub fn show_panel() {
@@ -77,7 +77,7 @@ fn add_icon(hwnd: HWND) {
     let mut entry = data(hwnd);
     entry.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     entry.uCallbackMessage = EVENT;
-    write(&mut entry.szTip, "DLSS6");
+    write(&mut entry.szTip, "MriSS");
     unsafe {
         entry.hIcon = CreateIconFromResourceEx(&icon::dib(32), true, 0x00030000, 32, 32, LR_DEFAULTCOLOR).unwrap_or_default();
         let _ = Shell_NotifyIconW(NIM_ADD, &entry);
@@ -117,7 +117,7 @@ unsafe extern "system" fn tray_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam
             (NOTICE, _) => {
                 let mut entry = data(hwnd);
                 entry.uFlags = NIF_INFO;
-                write(&mut entry.szInfoTitle, "O DLSS6 continua aberto");
+                write(&mut entry.szInfoTitle, "O MriSS continua aberto");
                 write(&mut entry.szInfo, "Os atalhos seguem funcionando. Clique no ícone pra abrir o painel ou sair.");
                 let _ = Shell_NotifyIconW(NIM_MODIFY, &entry);
             }
@@ -133,7 +133,7 @@ pub fn spawn(shared: Arc<Shared>) {
     std::thread::spawn(move || unsafe {
         let Ok(module) = GetModuleHandleW(None) else { return };
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(tray_proc), hInstance: module.into(), lpszClassName: CLASS, ..Default::default() });
-        let Ok(hwnd) = CreateWindowExW(WINDOW_EX_STYLE::default(), CLASS, w!("DLSS6 tray"), WINDOW_STYLE::default(), 0, 0, 0, 0, Some(HWND_MESSAGE), None, Some(module.into()), None) else { return };
+        let Ok(hwnd) = CreateWindowExW(WINDOW_EX_STYLE::default(), CLASS, w!("MriSS tray"), WINDOW_STYLE::default(), 0, 0, 0, 0, Some(HWND_MESSAGE), None, Some(module.into()), None) else { return };
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, Arc::into_raw(shared) as isize);
         add_icon(hwnd);
         let mut msg = MSG::default();

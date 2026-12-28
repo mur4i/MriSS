@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+use windows::Win32::Foundation::ERROR_FILE_NOT_FOUND;
 use crate::gpu::{Gpu, Handle, Params, Shader, Tex, Weights, shader};
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_R8G8B8A8_UNORM;
 use windows::core::Result;
@@ -6,6 +8,24 @@ const WIDE: usize = 8;
 /// Dilation of each body layer; the scene vector joins after layer `SCENE_AFTER`.
 const DILATION: [u32; 6] = [1, 2, 4, 8, 1, 2];
 const SCENE_AFTER: usize = 3;
+
+/// Matrices and output vec4s of the first layer, the body layers, the scene vector and the last layer.
+fn shapes() -> impl Iterator<Item = (usize, usize)> {
+    std::iter::once((WIDE * 16, WIDE)).chain(DILATION.map(|_| (WIDE * 9 * WIDE, WIDE))).chain([(WIDE * WIDE, WIDE), (3 * WIDE, 3)])
+}
+
+/// The weights are an optional download with their own terms, so they stay out of the GPL program.
+fn weights_file() -> PathBuf {
+    if cfg!(test) {
+        return concat!(env!("CARGO_MANIFEST_DIR"), "/extras/realism/realism.bin").into();
+    }
+    std::env::current_exe().unwrap_or_default().with_file_name("realism.bin")
+}
+
+pub fn installed() -> bool {
+    let expected: usize = shapes().map(|(matrices, outputs)| matrices * 64 + outputs * 16).sum();
+    std::fs::metadata(weights_file()).is_ok_and(|m| m.len() == expected as u64)
+}
 
 /// Recolors the image toward the look of a photograph.
 pub struct Realism {
@@ -33,15 +53,17 @@ impl Realism {
     pub fn new(gpu: &Gpu, size: [u32; 2]) -> Result<Self> {
         // The network was trained on 360-line images.
         let cells = [(90.0 * size[0] as f32 / size[1] as f32).round().max(1.0) as u32, 90];
-        let mut rest: &[u8] = include_bytes!("../weights/realism.bin");
+        if !installed() {
+            return Err(windows::core::Error::new(ERROR_FILE_NOT_FOUND.into(), "Falta o arquivo realism.bin na pasta do programa."));
+        }
+        let data = std::fs::read(weights_file())?;
+        let mut rest = &data[..];
         let mut weights = Vec::new();
-        let shapes = std::iter::once((WIDE * 16, WIDE)).chain(DILATION.map(|_| (WIDE * 9 * WIDE, WIDE))).chain([(WIDE * WIDE, WIDE), (3 * WIDE, 3)]);
-        for (matrices, outputs) in shapes {
+        for (matrices, outputs) in shapes() {
             let (data, tail) = rest.split_at(matrices * 64 + outputs * 16);
             weights.push(gpu.constants(data)?);
             rest = tail;
         }
-        assert!(rest.is_empty(), "weights do not match the network shape");
         let wide = WIDE as u32;
         Ok(Self {
             shrink: shader!(gpu, "cs_shrink")?,

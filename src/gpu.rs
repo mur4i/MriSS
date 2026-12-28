@@ -253,7 +253,7 @@ impl Gpu {
     pub fn new(index: usize) -> Result<Self> {
         let mut adapters = list_adapters()?;
         if index >= adapters.len() {
-            return Err(windows::core::Error::new(DXGI_ERROR_NOT_FOUND, "GPU index out of range, see `dlss6 gpus`"));
+            return Err(windows::core::Error::new(DXGI_ERROR_NOT_FOUND, "GPU index out of range, see `mriss gpus`"));
         }
         let (adapter, name) = adapters.swap_remove(index);
         let (device, ctx) = d3d11_device(&adapter)?;

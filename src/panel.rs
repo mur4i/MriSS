@@ -53,7 +53,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         if let Some(e) = problem {
             engine.update_status(|s| {
                 s.state = State::Idle;
-                s.message = Some(format!("O motor parou: {e}. Feche e abra o DLSS6."));
+                s.message = Some(format!("O motor parou: {e}. Feche e abra o MriSS."));
             });
         }
         engine.done.store(true, Ordering::Relaxed);
@@ -62,7 +62,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("DLSS6")
+            .with_title("MriSS")
             .with_inner_size([900.0, 740.0])
             .with_min_inner_size([760.0, 480.0])
             .with_icon(egui::IconData { rgba: icon::rgba(64), width: 64, height: 64 }),
@@ -70,7 +70,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     };
     let owner = shared.clone();
     eframe::run_native(
-        "DLSS6",
+        "MriSS",
         options,
         Box::new(move |cc| {
             style(&cc.egui_ctx);
@@ -344,11 +344,14 @@ impl Panel {
             });
         });
         setting(ui, "Realismo", |ui| {
-            let mut percent = (p.realism * 100.0).round();
-            if ui.add(egui::Slider::new(&mut percent, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix("%")).changed() {
-                p.realism = percent / 100.0;
-            }
-            hint(ui, "Experimental: muda luz e cor pra parecer foto. Treinado com GTA V. 0% desliga.");
+            let installed = crate::realism::installed();
+            ui.add_enabled_ui(installed, |ui| {
+                let mut percent = (p.realism * 100.0).round();
+                if ui.add(egui::Slider::new(&mut percent, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix("%")).changed() {
+                    p.realism = percent / 100.0;
+                }
+            });
+            hint(ui, if installed { "Experimental: muda luz e cor pra parecer foto. Treinado com GTA V. 0% desliga." } else { "Opcional: coloque o arquivo realism.bin na pasta do programa pra usar." });
         });
         setting(ui, "Gerar quadros", |ui| {
             choice(ui, &mut p.multiplier, &[(1, "Desligado"), (2, "2x"), (3, "3x"), (4, "4x")]);
@@ -425,7 +428,7 @@ impl Panel {
                 self.commit();
             }
         });
-        if ui.button("Sair do DLSS6").on_hover_text("Fechar no X só esconde na bandeja.").clicked() {
+        if ui.button("Sair do MriSS").on_hover_text("Fechar no X só esconde na bandeja.").clicked() {
             let _ = self.config.save();
             tray::exit(&self.shared);
         }

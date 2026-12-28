@@ -29,7 +29,7 @@ impl Surface {
     fn create(gpu: &Gpu, title: &str, ex: WINDOW_EX_STYLE, style: WINDOW_STYLE, rect: RECT, size: [u32; 2]) -> Result<Self> {
         unsafe {
             let instance: HINSTANCE = GetModuleHandleW(None)?.into();
-            let class = w!("dlss6_window");
+            let class = w!("mriss_window");
             // Fails harmlessly when already registered.
             RegisterClassW(&WNDCLASSW {
                 lpfnWndProc: Some(window_proc),
@@ -84,7 +84,7 @@ impl Surface {
     pub fn overlay(gpu: &Gpu, monitor: RECT) -> Result<Self> {
         let ex = WS_EX_TOPMOST | WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
         let size = [(monitor.right - monitor.left) as u32, (monitor.bottom - monitor.top) as u32];
-        Self::create(gpu, "dlss6 overlay", ex, WS_POPUP, monitor, size)
+        Self::create(gpu, "mriss overlay", ex, WS_POPUP, monitor, size)
     }
 
     pub fn window(gpu: &Gpu, title: &str, size: [u32; 2]) -> Result<Self> {
