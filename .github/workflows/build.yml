@@ -20,18 +20,10 @@ jobs:
         run: cargo test --locked --profile fast
       - name: Build
         run: cargo build --locked --release
-      - name: Pack
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory dist | Out-Null
-          Copy-Item target/release/mriss.exe dist/
-          Compress-Archive -Path target/release/mriss.exe, LICENSE, licenses -DestinationPath dist/mriss.zip
-          Get-ChildItem dist -File | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content SHA256SUMS.txt
-          Move-Item SHA256SUMS.txt dist/
       - uses: actions/upload-artifact@v7
         with:
           name: mriss
-          path: dist
+          path: target/release/mriss.exe
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -46,8 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: gh run download "$GITHUB_RUN_ID" --name mriss --dir dist
-      # A draft, so a person looks at it before anyone can download it.
       - run: |
-          flags=(--draft --verify-tag --title "MriSS ${TAG#v}" --notes-file .github/release-notes.md)
+          flags=(--verify-tag --title "MriSS ${TAG#v}" --notes-file .github/release-notes.md)
           if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$TAG" dist/* "${flags[@]}"
+          gh release create "$TAG" dist/mriss.exe "${flags[@]}"

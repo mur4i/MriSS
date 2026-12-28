@@ -53,6 +53,7 @@ MriSS (MRI Super Sampling): upscaling e geração de quadros pra qualquer janela
   mriss realism A.png B.png  aplica o modo Realista numa imagem
     --strength N         0.0 a 1.0, padrão 1.0
   mriss gpus             lista as placas
+  mriss licenses         mostra as licenças
     --gpu N              (qualquer comando) escolhe a placa dessa lista, padrão 0";
 
 struct Args(Vec<String>);
@@ -132,6 +133,11 @@ fn start() -> Result<(), Box<dyn Error>> {
             let strength = args.value::<f32>("--strength")?.unwrap_or(1.0).clamp(0.0, 1.0);
             let [input, output] = args.0.as_slice() else { return Err("uso: mriss realism ENTRADA.png SAIDA.png".into()) };
             bench::realism(&gpu::Gpu::new(index)?, input.as_ref(), output.as_ref(), strength)
+        }
+        // The download is a lone executable, so the notices travel inside it.
+        "licenses" => {
+            println!("{}\n\n{}", include_str!("../LICENSE"), include_str!("../licenses/FidelityFX-FSR.txt"));
+            Ok(())
         }
         "gpus" => {
             args.finish()?;
