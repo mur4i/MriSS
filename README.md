@@ -2,7 +2,7 @@
 
 [Português](README.pt-BR.md)
 
-**MRI Super Sampling.** Upscaling, frame generation and recoloring for any Windows game window, written in Rust. Nothing is
+**MRI Super Sampling: an open-source alternative to DLSS, FSR, XeSS and Lossless Scaling for any game.** Upscaling, frame generation and recoloring for any Windows game window, written in Rust. Nothing is
 injected into the game: MriSS captures its window, processes it on the GPU and shows the result in a full-screen layer on
 top. No vendor SDK, so it is not tied to one brand of GPU. The interface is in Brazilian Portuguese for now.
 
@@ -12,6 +12,17 @@ top. No vendor SDK, so it is not tied to one brand of GPU. The interface is in B
 
 > **Beta.** Only tested on an NVIDIA RTX 4060 Laptop. AMD and Intel should work (Direct3D 12 is all it needs), but nobody
 > has tried yet: reports are welcome.
+
+## How it compares
+
+| | MriSS | DLSS | FSR | XeSS | Lossless Scaling |
+| --- | --- | --- | --- | --- | --- |
+| Works without game support | Yes | No | FSR 1 through other tools | No | Yes |
+| Open source | GPL-3.0 | No | Partly | Partly | No |
+| Uses the game's motion vectors | No | Yes | Yes, from FSR 2 on | Yes | No |
+
+When a game supports DLSS, FSR or XeSS natively, prefer it: those get motion vectors and depth from the engine, which MriSS
+cannot see. MriSS is for the games that have none of them, such as older titles and emulators.
 
 ## Use
 

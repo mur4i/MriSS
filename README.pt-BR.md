@@ -2,13 +2,24 @@
 
 [English](README.md)
 
-**MRI Super Sampling.** Upscaling e geração de quadros pra qualquer janela do Windows, em Rust. Não injeta nada no jogo: captura a
+**MRI Super Sampling: alternativa de código aberto ao DLSS, FSR, XeSS e Lossless Scaling, pra qualquer jogo.** Upscaling e geração de quadros pra qualquer janela do Windows, em Rust. Não injeta nada no jogo: captura a
 janela, processa na fila de cálculo do D3D12 e mostra numa camada em tela cheia por cima. Não usa SDK de
 fabricante.
 
 ![Bilinear, FSR 1 e MriSS Neural, imagem ampliada em 2x](docs/upscale.png)
 
 *Imagem em 2x, recorte ampliado. Esta imagem não foi usada no treino.*
+
+## Comparação
+
+| | MriSS | DLSS | FSR | XeSS | Lossless Scaling |
+| --- | --- | --- | --- | --- | --- |
+| Funciona sem suporte do jogo | Sim | Não | FSR 1, por outros programas | Não | Sim |
+| Código aberto | GPL-3.0 | Não | Em parte | Em parte | Não |
+| Usa os vetores de movimento do jogo | Não | Sim | Sim, a partir do FSR 2 | Sim | Não |
+
+Se o jogo já tem DLSS, FSR ou XeSS, prefira o dele: eles recebem movimento e profundidade direto do jogo, e o MriSS não
+enxerga isso. O MriSS é pros jogos que não têm nenhum, como os antigos e os emuladores.
 
 ## Usar
 
