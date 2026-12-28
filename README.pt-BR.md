@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+### [⬇ Baixar mriss.exe](https://github.com/mur4i/MriSS/releases)
+
 **MRI Super Sampling: alternativa de código aberto ao DLSS, FSR, XeSS e Lossless Scaling, pra qualquer jogo.** Upscaling e geração de quadros pra qualquer janela do Windows, em Rust. Não injeta nada no jogo: captura a
 janela, processa na fila de cálculo do D3D12 e mostra numa camada em tela cheia por cima. Não usa SDK de
 fabricante.
@@ -23,10 +25,7 @@ enxerga isso. O MriSS é pros jogos que não têm nenhum, como os antigos e os e
 
 ## Usar
 
-```
-cargo build --release
-target\release\mriss.exe
-```
+Baixe o `mriss.exe` e abra, não precisa instalar. Pra compilar você mesmo: `cargo build --release`.
 
 1. Deixe o jogo em **janela** (ou janela sem borda), numa resolução menor que a do monitor.
 2. No painel, clique no jogo e em **Escalar**, ou aperte `Ctrl+Alt+S` com o jogo em foco.

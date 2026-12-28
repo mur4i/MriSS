@@ -2,6 +2,8 @@
 
 [Português](README.pt-BR.md)
 
+### [⬇ Download mriss.exe](https://github.com/mur4i/MriSS/releases)
+
 **MRI Super Sampling: an open-source alternative to DLSS, FSR, XeSS and Lossless Scaling for any game.** Upscaling, frame generation and recoloring for any Windows game window, written in Rust. Nothing is
 injected into the game: MriSS captures its window, processes it on the GPU and shows the result in a full-screen layer on
 top. No vendor SDK, so it is not tied to one brand of GPU. The interface is in Brazilian Portuguese for now.
@@ -26,10 +28,7 @@ cannot see. MriSS is for the games that have none of them, such as older titles 
 
 ## Use
 
-```
-cargo build --release
-target\release\mriss.exe
-```
+Download `mriss.exe` and open it, no install needed. To build it yourself: `cargo build --release`.
 
 1. Run the game in a **window** or borderless window, below your monitor's resolution.
 2. Pick the game in the panel and click **Escalar**, or press `Ctrl+Alt+S` with the game focused.
