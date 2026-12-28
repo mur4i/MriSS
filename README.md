@@ -90,7 +90,8 @@ nesta. Falta medir com jogo de verdade. A captura depende do compositor do Windo
 
 ## Licenças
 
-O código ainda não tem licença definida. De terceiros:
+O código é [GPL-3.0](LICENSE): pode usar, mudar e distribuir, e quem distribuir uma versão modificada tem que abrir o
+código dela também. De terceiros:
 
 - EASU e RCAS: AMD FidelityFX FSR 1, MIT (`licenses/FidelityFX-FSR.txt`).
 - `train/realism.py` traz a arquitetura da HyPER-GAN, MIT (`licenses/HyPER-GAN.txt`).
